@@ -62,3 +62,15 @@ Give the step an `id: scan` to read `steps.scan.outputs.status`. Only use the ot
 - Run `node --test test.cjs` offline. The manual self-check in this repository targets only the Nexis public site.
 
 Nexis AI permits use of this action in GitHub Actions workflows at no charge.
+
+## Compare releases locally on the runner
+
+Give the scan step an `id: scan`. Keep its `steps.scan.outputs.baseline` JSON in your own project records. For the next deployment pass the prior JSON as `baseline` and the UTC release completion time as `deployed_at`. For example, configure these inputs under `with` using a repository variable and a trusted deploy job output.
+
+```yaml
+          domain: example.com
+          baseline: ${{ vars.NEXIS_BASELINE }}
+          deployed_at: ${{ needs.deploy.outputs.completed_at }}
+```
+
+Only the hostname goes to Nexis. An empty deployment time allows a historical comparison only. A release comparison requires an earlier baseline, the same domain and scoring version, and a fresh scan after deployment. Read `comparison` first. Only `compared` produces a numeric `delta`. A missing score or rubric leaves the comparison unavailable. A cache hit cannot verify deployment. Wait for cache expiry before another run. No history is uploaded or written to the repository by this action.

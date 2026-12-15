@@ -8,7 +8,21 @@ inputs:
   domain:
     description: Authorized public production hostname only, without scheme or path
     required: true
+  baseline:
+    description: Optional previous baseline JSON for the same hostname
+    required: false
+  deployed_at:
+    description: Optional UTC deployment completion time in ISO 8601
+    required: false
 outputs:
+  baseline:
+    description: Local JSON for the next run when the scoring version is known
+  comparison:
+    description: compared, unverified, unmeasured, no_baseline, invalid_baseline or incomparable
+  delta:
+    description: Score change only for a comparable result
+  rubric:
+    description: Scoring version when available
   status:
     description: done, blocked, unavailable, limited, pending or invalid
   score:

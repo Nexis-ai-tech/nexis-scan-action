@@ -51,3 +51,19 @@ test('stop after twelve polls', async () => {
   assert.equal(count,13)
   assert.equal(out.status,'pending')
 })
+
+test('compare only fresh matching measurements after deployment', () => {
+  const {compare} = require('./index.cjs')
+  const before = {...result,rubric:3}
+  const after = {...before,status:'done',score:85,scanned_at:'2026-12-17T00:00:00Z'}
+  const check = (a={}, b={}, release='2026-12-16T00:00:00Z') =>
+    compare(host,{...after,...a},JSON.stringify({...before,...b}),release,Date.parse('2026-12-18T00:00:00Z'))
+  assert.deepEqual(check(),{comparison:'compared',delta:85})
+  for (const args of [[{cached:true}],[{}, {domain:'other.org'}],[{rubric:2}],[{rubric:undefined}],
+    [{status:'blocked'}],[{}, {score:null}],[{}, {}, after.scanned_at],[{}, {scanned_at:after.scanned_at}]])
+    assert.equal(check(...args).delta,undefined)
+})
+test('rubric is numeric and safe for runner outputs', async () => {
+  assert.equal((await scan(host, () => done({rubric:3}))).rubric,3)
+  assert.equal((await scan(host, () => done({rubric:'3\nscore=99'}))).rubric,undefined)
+})

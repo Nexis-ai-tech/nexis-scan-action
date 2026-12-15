@@ -41,17 +41,34 @@ async function scan(host, request = fetch, sleep = wait) {
       if (data.status !== 'done' || !r || r.domain?.replace(/^www\./, '') !== host.replace(/^www\./, '')) break
       if (r.blocked) return { status: 'blocked' }
       if (!Number.isFinite(r.score) || r.score < 0 || r.score > 100 || typeof r.scanned_at !== 'string') break
-      return { status: 'done', score: r.score, scanned_at: new Date(r.scanned_at).toISOString(), cached: data.cached === true }
+      return { status: 'done', ...(Number.isSafeInteger(data.rubric) && data.rubric > 0 ? {rubric:data.rubric} : {}), score: r.score, scanned_at: new Date(r.scanned_at).toISOString(), cached: data.cached === true }
     }
   } catch { /* Never copy response text or request errors into runner commands. */ }
   return { status: 'unavailable' }
 }
 
+function compare(host, result, baseline, deployed, now = Date.now()) {
+  if (result.status !== 'done') return {comparison:'unmeasured'}
+  const current = Date.parse(result.scanned_at)
+  const release = deployed ? Date.parse(deployed) : null
+  if (result.cached || !Number.isFinite(current) || current > now ||
+      (deployed && (!Number.isFinite(release) || current <= release))) return {comparison:'unverified'}
+  if (!baseline) return {comparison:'no_baseline'}
+  let before
+  try { before = JSON.parse(baseline) } catch { return {comparison:'invalid_baseline'} }
+  if (!before || before.domain !== host || !Number.isSafeInteger(result.rubric) || before.rubric !== result.rubric ||
+      !Number.isFinite(before.score) || before.score < 0 || before.score > 100 ||
+      typeof before.scanned_at !== 'string' || !(Date.parse(before.scanned_at) < (release ?? current)))
+    return {comparison:'incomparable'}
+  return {comparison:'compared', delta:result.score-before.score}
+}
+
 async function main(env) {
   const host = (env.INPUT_DOMAIN || '').toLowerCase()
   const result = await scan(host)
+  Object.assign(result, compare(host, result, env.INPUT_BASELINE, env.INPUT_DEPLOYED_AT))
   const { status, score, scanned_at, cached } = result
-  const details = status === 'done'
+  let details = status === 'done'
     ? host + ' scored **' + score + '/100** at ' + scanned_at +
       (cached ? '. Cached for up to 24 hours. This may predate deployment.' : '. Check the scan time against deployment.')
     : 'No score. ' + ({
@@ -59,13 +76,17 @@ async function main(env) {
         limited: 'Free quota reached.', blocked: 'The site declined the scan.',
         pending: 'Still pending at the polling limit.', unavailable: 'Scan unavailable.'
       })[status]
+  if (status === 'done') {
+    details += result.comparison === 'compared' ? ' Change since baseline: **' + (result.delta > 0 ? '+' : '') + result.delta + ' points**.' : ' Comparison: ' + result.comparison + '.'
+    if (result.rubric) result.baseline = JSON.stringify({domain:host, score, scanned_at, rubric:result.rubric})
+  }
   if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT,
     Object.entries(result).map(([k,v]) => k + '=' + v + '\n').join(''))
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, '### Nexis AI readiness\n\n' + details + '\n')
   console.log((status === 'done' ? '' : '::warning::') + details)
 }
 
-module.exports = { scan, main }
+module.exports = { scan, main, compare }
 if (require.main === module) main(process.env).catch(() => {
   console.error('Could not write Nexis Scan outputs.')
   process.exitCode = 1
