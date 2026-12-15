@@ -1,0 +1,22 @@
+name: Nexis AI Readiness Scan
+description: Check a public website after deployment and report its AI readiness score and scan time.
+author: Nexis AI
+branding:
+  icon: globe
+  color: purple
+inputs:
+  domain:
+    description: Authorized public production hostname only, without scheme or path
+    required: true
+outputs:
+  status:
+    description: done, blocked, unavailable, limited, pending or invalid
+  score:
+    description: Readiness from 0 to 100, empty if unavailable
+  scanned_at:
+    description: UTC scan time if available
+  cached:
+    description: Whether the API marked the result as cached, empty if unavailable
+runs:
+  using: node24
+  main: index.cjs
