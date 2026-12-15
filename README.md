@@ -15,7 +15,7 @@ Add this job under `jobs` in your existing workflow. Replace `deploy` with your 
     timeout-minutes: 3
     continue-on-error: true
     steps:
-      - uses: Nexis-ai-tech/nexis-scan-action@d2e34d1da82c9ae411c79b7e4e130ae39b8d0e40 # v1.0.0
+      - uses: Nexis-ai-tech/nexis-scan-action@88741416c5d21c335caf5030e840c09cced345ed
         with:
           domain: example.com
 ```
@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 3
     continue-on-error: true
     steps:
-      - uses: Nexis-ai-tech/nexis-scan-action@d2e34d1da82c9ae411c79b7e4e130ae39b8d0e40 # v1.0.0
+      - uses: Nexis-ai-tech/nexis-scan-action@88741416c5d21c335caf5030e840c09cced345ed
         with:
           domain: example.com
 ```
