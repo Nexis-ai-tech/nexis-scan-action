@@ -1,0 +1,16 @@
+name: Manual Nexis self-check
+on: workflow_dispatch
+permissions: {}
+jobs:
+  readiness:
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: Nexis-ai-tech/nexis-scan-action@d2e34d1da82c9ae411c79b7e4e130ae39b8d0e40 # v1.0.0
+        id: scan
+        with:
+          domain: nexis-ai.tech
+      - name: Verify the self-check returned a score
+        if: steps.scan.outputs.status != 'done' || steps.scan.outputs.score == ''
+        run: exit 1
