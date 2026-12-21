@@ -74,3 +74,7 @@ Give the scan step an `id: scan`. Keep its `steps.scan.outputs.baseline` JSON in
 ```
 
 Only the hostname goes to Nexis. An empty deployment time allows a historical comparison only. A release comparison requires an earlier baseline, the same domain and scoring version, and a fresh scan after deployment. Read `comparison` first. Only `compared` produces a numeric `delta`. A missing score or rubric leaves the comparison unavailable. A cache hit cannot verify deployment. Wait for cache expiry before another run. No history is uploaded or written to the repository by this action.
+
+## Manual client review
+
+Copy [the manual example](examples/manual-launch.yml) into .github/workflows/ only after approval. Replace the rejected example.com placeholder with a fixed, public hostname you may disclose in the job summary. Use a trusted branch and check your runner allowance first. The example needs no checkout, secrets, write permissions or schedule. Launch it manually. Check the result time against your release before reporting a change. To review the steps, use the [developer guide](https://nexis-ai.tech/developers) to prepare your checklist without running a job.

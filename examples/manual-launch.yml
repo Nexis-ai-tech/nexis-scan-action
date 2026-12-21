@@ -1,0 +1,11 @@
+name: Review a public launch
+on: workflow_dispatch
+permissions: {}
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: Nexis-ai-tech/nexis-scan-action@062214bb3aedd51d9bfea8f47444946d0f7669d3
+        with:
+          domain: example.com
